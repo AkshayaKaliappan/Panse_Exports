@@ -1,0 +1,22 @@
+{
+  "name": "panse-exports-management-portal",
+  "version": "1.0.0",
+  "description": "Panse Exports Management Portal - Camera & Battery Installation and Service Management",
+  "private": true,
+  "scripts": {
+    "start:backend": "cd backend && npm run start",
+    "dev:backend": "cd backend && npm run dev",
+    "dev:frontend": "cd frontend && npm run dev",
+    "build:frontend": "cd frontend && npm run build",
+    "seed:backend": "cd backend && npm run seed"
+  },
+  "keywords": [
+    "camera-installation",
+    "battery-management",
+    "panse-exports",
+    "management-portal"
+  ],
+  "author": "Panse Exports",
+  "license": "ISC"
+}
+

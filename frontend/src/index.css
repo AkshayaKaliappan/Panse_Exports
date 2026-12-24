@@ -1,0 +1,190 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-navy: #153A50;
+  --color-steel: #568094;
+  --color-muted: #719BAF;
+  --color-soft: #87B1C8;
+  --color-powder: #AAD0E2;
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: #F4F7F9;
+  color: #153A50;
+}
+
+.dark body {
+  background-color: #0F1E29;
+  color: #F0F6FA;
+}
+
+/* Custom scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #C4D7E2;
+  border-radius: 4px;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: #253F52;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #719BAF;
+}
+
+/* Glass & Card styles */
+.portal-card {
+  background-color: #FFFFFF;
+  border: 1px solid #D8E3E9;
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 3px 0 rgba(21, 58, 80, 0.05);
+  transition: all 0.2s ease-in-out;
+}
+
+.dark .portal-card {
+  background-color: #162836;
+  border-color: #233F53;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.3);
+}
+
+.portal-card-hover:hover {
+  box-shadow: 0 4px 12px 0 rgba(21, 58, 80, 0.08);
+  border-color: #87B1C8;
+}
+
+.dark .portal-card-hover:hover {
+  box-shadow: 0 4px 12px 0 rgba(0, 0, 0, 0.4);
+  border-color: #568094;
+}
+
+/* Primary buttons in Steel Blue */
+.btn-primary {
+  background-color: #568094;
+  color: #FFFFFF;
+  font-weight: 500;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  transition: background-color 0.15s ease-in-out, transform 0.1s ease;
+}
+
+.btn-primary:hover {
+  background-color: #456A7C;
+}
+
+.btn-primary:active {
+  transform: scale(0.98);
+}
+
+/* Secondary button */
+.btn-secondary {
+  background-color: #FFFFFF;
+  color: #153A50;
+  border: 1px solid #D8E3E9;
+  font-weight: 500;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  transition: all 0.15s ease;
+}
+
+.dark .btn-secondary {
+  background-color: #1A2F40;
+  color: #E2EDF3;
+  border-color: #2A465B;
+}
+
+.btn-secondary:hover {
+  background-color: #F0F5F8;
+  border-color: #87B1C8;
+}
+
+.dark .btn-secondary:hover {
+  background-color: #233F54;
+}
+
+@layer components {
+  /* Inputs */
+  .portal-input {
+    width: 100%;
+    padding: 0.5rem 0.875rem;
+    border-radius: 0.5rem;
+    border: 1px solid #D8E3E9;
+    background-color: #FFFFFF;
+    color: #153A50;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+
+  .dark .portal-input {
+    background-color: #12212D;
+    border-color: #2A465B;
+    color: #F0F6FA;
+  }
+
+  .portal-input:focus {
+    border-color: #568094;
+    box-shadow: 0 0 0 3px rgba(86, 128, 148, 0.2);
+  }
+
+  /* Robust icon-padding classes so search & currency icons never overlap text */
+  .portal-input-icon-left,
+  .portal-input.pl-9,
+  .portal-input.pl-10,
+  .portal-input.pl-11 {
+    padding-left: 2.65rem !important;
+  }
+
+  .portal-input-icon-right {
+    padding-right: 2.65rem !important;
+  }
+}
+
+/* Table styling */
+.portal-table th {
+  background-color: #F7FAFC;
+  color: #568094;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid #D8E3E9;
+  text-align: left;
+}
+
+.dark .portal-table th {
+  background-color: #12212D;
+  color: #87B1C8;
+  border-bottom-color: #233F53;
+}
+
+.portal-table td {
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid #EAF0F4;
+  font-size: 0.875rem;
+}
+
+.dark .portal-table td {
+  border-bottom-color: #1E3547;
+}
+
+.portal-table tr:hover td {
+  background-color: #F8FAFC;
+}
+
+.dark .portal-table tr:hover td {
+  background-color: #182C3C;
+}
+

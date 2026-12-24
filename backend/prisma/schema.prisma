@@ -1,0 +1,317 @@
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum Role {
+  OWNER
+  ADMIN
+  TECHNICIAN
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum ServiceStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+}
+
+enum FollowUpStatus {
+  PENDING
+  COMPLETED
+}
+
+enum PaymentStatus {
+  PENDING
+  COMPLETED
+}
+
+model User {
+  id             Int           @id @default(autoincrement())
+  userId         String        @unique
+  username       String
+  email          String
+  activeUsername String?       @unique
+  activeEmail    String?       @unique
+  passwordHash   String
+  role           Role          @default(TECHNICIAN)
+  fullName       String
+  phone          String
+  isActive       Boolean       @default(true)
+  tokenVersion   Int           @default(0)
+  deletedAt      DateTime?
+  employeeId     String?       @unique
+  employee       Employee?     @relation(fields: [employeeId], references: [employeeId])
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  notifications          Notification[]
+  notificationDismissals NotificationDismissal[]
+  activityLogs           ActivityLog[]
+
+  @@index([role])
+  @@index([username])
+  @@index([email])
+  @@index([isActive])
+}
+
+model Customer {
+  id          Int              @id @default(autoincrement())
+  customerId  String           @unique
+  name        String
+  phone       String
+  city        String
+  address     String           @db.Text
+  pincode     String
+  isArchived  Boolean          @default(false)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  installations   Installation[]
+  serviceRequests ServiceRequest[]
+
+  @@index([phone])
+  @@index([name])
+}
+
+model Employee {
+  id          Int              @id @default(autoincrement())
+  employeeId  String           @unique
+  name        String
+  phone       String
+  role        Role             @default(TECHNICIAN)
+  isArchived  Boolean          @default(false)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  user            User?
+  serviceRequests ServiceRequest[]
+
+  @@index([role])
+  @@index([phone])
+}
+
+model Installation {
+  id                 Int              @id @default(autoincrement())
+  installationId     String           @unique
+  customerId         String
+  customer           Customer         @relation(fields: [customerId], references: [customerId])
+  product            String
+  model              String
+  brand              String
+  serialNumber       String           @unique
+  installedDate      DateTime
+  warrantyMonths     Int              @default(12)
+  warrantyYears      Int?
+  warrantyExpiryDate DateTime
+  purchasedFrom      String           @default("")
+  purchaseItemId     String?
+  purchaseItem       PurchaseItem?    @relation(fields: [purchaseItemId], references: [itemId], onDelete: SetNull)
+  isArchived         Boolean          @default(false)
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+
+  billing         Billing?
+  serviceRequests ServiceRequest[]
+
+  @@index([customerId])
+  @@index([serialNumber])
+  @@index([warrantyExpiryDate])
+  @@index([purchasedFrom])
+}
+
+model Billing {
+  id             Int           @id @default(autoincrement())
+  billingId      String        @unique
+  installationId String        @unique
+  installation   Installation  @relation(fields: [installationId], references: [installationId])
+  customerId     String
+  totalAmount    Decimal       @db.Decimal(12, 2)
+  receivedAmount Decimal       @db.Decimal(12, 2) @default(0.00)
+  pendingAmount  Decimal       @db.Decimal(12, 2)
+  status         PaymentStatus @default(PENDING)
+  isArchived     Boolean       @default(false)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  payments Payment[]
+
+  @@index([installationId])
+  @@index([customerId])
+  @@index([status])
+}
+
+model Payment {
+  id             Int      @id @default(autoincrement())
+  paymentId      String   @unique
+  billingId      String
+  billing        Billing  @relation(fields: [billingId], references: [billingId])
+  amount         Decimal  @db.Decimal(12, 2)
+  paymentDate    DateTime @default(now())
+  paymentMethod  String
+  transactionRef String?
+  notes          String?  @db.Text
+  createdAt      DateTime @default(now())
+
+  @@index([billingId])
+  @@index([paymentDate])
+}
+
+model ServiceRequest {
+  id               Int           @id @default(autoincrement())
+  serviceRequestId String        @unique
+  customerId       String
+  customer         Customer      @relation(fields: [customerId], references: [customerId])
+  installationId   String?
+  installation     Installation? @relation(fields: [installationId], references: [installationId])
+  issue            String        @db.Text
+  priority         Priority      @default(MEDIUM)
+  technicianId     String?
+  technician       Employee?     @relation(fields: [technicianId], references: [employeeId])
+  complaintDate    DateTime
+  dueDate          DateTime
+  status           ServiceStatus @default(PENDING)
+  completionReview String?       @db.Text
+  completedAt      DateTime?
+  completedById    String?
+  completedByName  String?
+  isArchived       Boolean       @default(false)
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  followUps FollowUp[]
+
+  @@index([customerId])
+  @@index([installationId])
+  @@index([technicianId])
+  @@index([status])
+  @@index([dueDate])
+}
+
+model FollowUp {
+  id               Int            @id @default(autoincrement())
+  followUpId       String         @unique
+  serviceRequestId String
+  serviceRequest   ServiceRequest @relation(fields: [serviceRequestId], references: [serviceRequestId], onDelete: Cascade)
+  status           FollowUpStatus @default(PENDING)
+  lastUpdatedBy    String?
+  lastUpdatedAt    DateTime?
+  notes            String?        @db.Text
+  isCleared        Boolean        @default(false)
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  @@index([serviceRequestId])
+  @@index([status])
+  @@index([isCleared])
+}
+
+model Notification {
+  id             Int      @id @default(autoincrement())
+  notificationId String   @unique
+  userId         String?
+  user           User?    @relation(fields: [userId], references: [userId])
+  role           Role?
+  title          String
+  message        String   @db.Text
+  type           String
+  entityType     String?
+  entityId       String?
+  isRead         Boolean  @default(false)
+  createdAt      DateTime @default(now())
+
+  dismissals NotificationDismissal[]
+
+  @@index([userId])
+  @@index([role])
+  @@index([isRead])
+  @@index([createdAt])
+}
+
+model NotificationDismissal {
+  id             Int          @id @default(autoincrement())
+  notificationId String
+  notification   Notification @relation(fields: [notificationId], references: [notificationId], onDelete: Cascade)
+  userId         String
+  user           User         @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  dismissedAt    DateTime     @default(now())
+
+  @@unique([notificationId, userId])
+  @@index([userId])
+}
+
+model ActivityLog {
+  id          Int      @id @default(autoincrement())
+  userId      String?
+  user        User?    @relation(fields: [userId], references: [userId])
+  action      String
+  description String   @db.Text
+  entityType  String
+  entityId    String?
+  ipAddress   String?
+  createdAt   DateTime @default(now())
+
+  @@index([userId])
+  @@index([entityType])
+  @@index([createdAt])
+}
+
+model Settings {
+  id          Int      @id @default(1)
+  companyName String   @default("Panse Exports")
+  email       String   @default("contact@panseexports.com")
+  phone       String   @default("9876543210")
+  address     String   @default("123 Industrial Area, Phase II")
+  city        String   @default("Pune")
+  state       String   @default("Maharashtra")
+  pincode     String   @default("411001")
+  currency    String   @default("INR")
+  dateFormat  String   @default("DD/MM/YYYY")
+  updatedAt   DateTime @updatedAt
+}
+
+model PurchaseShop {
+  id        Int            @id @default(autoincrement())
+  shopId    String         @unique
+  name      String         @unique
+  address   String?
+  phone     String?
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  items     PurchaseItem[]
+
+  @@index([name])
+}
+
+model PurchaseItem {
+  id           Int           @id @default(autoincrement())
+  itemId       String        @unique
+  shopId       String
+  shop         PurchaseShop  @relation(fields: [shopId], references: [shopId], onDelete: Cascade)
+  productName  String
+  brand        String
+  model        String
+  quantity     Int           @default(1)
+  unitPrice    Decimal?      @db.Decimal(12, 2)
+  notes        String?       @db.Text
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  installations Installation[]
+
+  @@unique([shopId, productName, brand, model])
+  @@index([shopId])
+  @@index([productName])
+}
+
